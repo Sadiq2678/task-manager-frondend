@@ -32,4 +32,27 @@ class ApiService {
       body: jsonEncode(data),
     );
   }
+
+  Future<http.Response> put(String endpoint, Map data) async {
+    final token = await getToken();
+    return http.put(
+      Uri.parse("$baseUrl$endpoint"),
+      headers: {
+        "Authorization": "Bearer $token",
+        "Content-Type": "application/json",
+      },
+      body: jsonEncode(data),
+    );
+  }
+
+  Future<http.Response> delete(String endpoint) async {
+    final token = await getToken();
+    return http.delete(
+      Uri.parse("$baseUrl$endpoint"),
+      headers: {
+        "Authorization": "Bearer $token",
+        "Content-Type": "application/json",
+      },
+    );
+  }
 }
