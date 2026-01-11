@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import '../services/api_service.dart';
 import '../services/auth_service.dart';
 import '../models/task.dart';
@@ -113,7 +114,6 @@ class _TaskScreenState extends State<TaskScreen> {
   Future<void> handleLogout() async {
     showDialog(
       context: context,
-      barrierDismissible: false,
       builder: (context) => AlertDialog(
         title: Text("Logout"),
         content: Text("Are you sure you want to logout?"),
@@ -126,26 +126,20 @@ class _TaskScreenState extends State<TaskScreen> {
             onPressed: () async {
               Navigator.pop(context); // Close dialog
               
-              // Show loading indicator
-              showDialog(
-                context: context,
-                barrierDismissible: false,
-                builder: (context) => Center(
-                  child: CircularProgressIndicator(),
-                ),
-              );
+              // Clear token immediately without waiting for API
+              final prefs = await SharedPreferences.getInstance();
+              await prefs.clear();
               
-              await auth.logout();
-              
-              // Pop loading indicator
-              Navigator.pop(context);
+              print("=== LOGGED OUT ===");
               
               // Navigate to login and clear all previous routes
-              Navigator.pushAndRemoveUntil(
-                context,
-                MaterialPageRoute(builder: (_) => LoginScreen()),
-                (route) => false,
-              );
+              if (mounted) {
+                Navigator.pushAndRemoveUntil(
+                  context,
+                  MaterialPageRoute(builder: (_) => LoginScreen()),
+                  (route) => false,
+                );
+              }
             },
             style: ElevatedButton.styleFrom(backgroundColor: Colors.red),
             child: Text("Logout"),

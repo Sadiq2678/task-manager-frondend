@@ -33,7 +33,15 @@ class AuthService {
       print("Register Status Code: ${res.statusCode}");
       print("Register Response: ${res.body}");
 
-      return res.statusCode == 201;
+      if (res.statusCode == 201) {
+        return true;
+      } else if (res.statusCode == 400 || res.statusCode == 409) {
+        print("Registration failed: Email already exists or invalid data");
+        return false;
+      } else {
+        print("Registration failed: Server error");
+        return false;
+      }
     } catch (e) {
       print("Register Error: $e");
       return false;

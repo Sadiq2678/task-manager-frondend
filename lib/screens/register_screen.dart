@@ -33,6 +33,13 @@ class RegisterScreen extends StatelessWidget {
                   return;
                 }
 
+                if (passCtrl.text.length < 6) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(content: Text("Password must be at least 6 characters")),
+                  );
+                  return;
+                }
+
                 ScaffoldMessenger.of(context).showSnackBar(
                   SnackBar(content: Text("Registering...")),
                 );
@@ -41,12 +48,16 @@ class RegisterScreen extends StatelessWidget {
 
                 if (success) {
                   ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(content: Text("Registration successful! Please login.")),
+                    SnackBar(content: Text("Registration successful! Please login."), backgroundColor: Colors.green),
                   );
                   Navigator.pop(context);
                 } else {
                   ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(content: Text("Registration failed. Check console for errors.")),
+                    SnackBar(
+                      content: Text("Registration failed. Email might already exist or server error."),
+                      backgroundColor: Colors.red,
+                      duration: Duration(seconds: 4),
+                    ),
                   );
                 }
               },
