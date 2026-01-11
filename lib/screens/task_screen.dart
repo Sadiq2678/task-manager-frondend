@@ -1,7 +1,9 @@
 import 'dart:convert';
 import 'package:flutter/material.dart';
 import '../services/api_service.dart';
+import '../services/auth_service.dart';
 import '../models/task.dart';
+import 'login_screen.dart';
 
 class TaskScreen extends StatefulWidget {
   @override
@@ -10,6 +12,7 @@ class TaskScreen extends StatefulWidget {
 
 class _TaskScreenState extends State<TaskScreen> {
   final api = ApiService();
+  final auth = AuthService();
   final titleCtrl = TextEditingController();
   List<Task> tasks = [];
 
@@ -107,6 +110,40 @@ class _TaskScreenState extends State<TaskScreen> {
     );
   }
 
+  Future<void> handleLogout() async {
+    showDialog(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text("Logout"),
+        content: Text("Are you sure you want to logout?"),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: Text("Cancel"),
+          ),
+          ElevatedButton(
+            onPressed: () async {
+              Navigator.pop(context); // Close dialog
+              
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(content: Text("Logging out...")),
+              );
+              
+              await auth.logout();
+              
+              Navigator.pushReplacement(
+                context,
+                MaterialPageRoute(builder: (_) => LoginScreen()),
+              );
+            },
+            style: ElevatedButton.styleFrom(backgroundColor: Colors.red),
+            child: Text("Logout"),
+          ),
+        ],
+      ),
+    );
+  }
+
   @override
   void initState() {
     super.initState();
@@ -116,7 +153,16 @@ class _TaskScreenState extends State<TaskScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text("My Tasks")),
+      appBar: AppBar(
+        title: Text("My Tasks"),
+        actions: [
+          IconButton(
+            icon: Icon(Icons.logout),
+            tooltip: "Logout",
+            onPressed: handleLogout,
+          ),
+        ],
+      ),
       body: Column(
         children: [
           Padding(

@@ -83,4 +83,46 @@ class AuthService {
       return false;
     }
   }
+
+  Future<bool> logout() async {
+    print("=== LOGOUT ATTEMPT ===");
+
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final token = prefs.getString("token");
+
+      if (token != null) {
+        final res = await http
+            .post(
+              Uri.parse("$baseUrl/auth/logout"),
+              headers: {
+                "Authorization": "Bearer $token",
+                "Content-Type": "application/json",
+              },
+            )
+            .timeout(
+              const Duration(seconds: 10),
+              onTimeout: () {
+                print("Logout request timed out!");
+                throw Exception("Connection timeout");
+              },
+            );
+
+        print("Logout Status Code: ${res.statusCode}");
+        print("Logout Response: ${res.body}");
+      }
+
+      // Clear token from local storage regardless of API response
+      await prefs.remove("token");
+      print("Token cleared from local storage");
+
+      return true;
+    } catch (e) {
+      print("Logout Error: $e");
+      // Still clear local token even if API call fails
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.remove("token");
+      return true;
+    }
+  }
 }
