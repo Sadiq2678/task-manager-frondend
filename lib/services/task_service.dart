@@ -3,7 +3,7 @@ import 'package:http/http.dart' as http;
 import 'auth_service.dart';
 
 class TaskService {
-  static const String baseUrl = "http://10.0.2.2:5000/api";
+  static const String baseUrl = "https://task-manager-backend-l5k2.onrender.com/api";
   final AuthService _authService = AuthService();
 
   Future<List<dynamic>> getTasks() async {
