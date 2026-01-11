@@ -2,7 +2,7 @@ import 'dart:convert';
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 
-const String baseUrl = "http://172.24.86.230:5000/api";
+const String baseUrl = "https://task-manager-backend-l5k2.onrender.com/api";
 
 class ApiService {
   Future<String?> getToken() async {

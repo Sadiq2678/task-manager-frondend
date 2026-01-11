@@ -113,6 +113,7 @@ class _TaskScreenState extends State<TaskScreen> {
   Future<void> handleLogout() async {
     showDialog(
       context: context,
+      barrierDismissible: false,
       builder: (context) => AlertDialog(
         title: Text("Logout"),
         content: Text("Are you sure you want to logout?"),
@@ -125,15 +126,25 @@ class _TaskScreenState extends State<TaskScreen> {
             onPressed: () async {
               Navigator.pop(context); // Close dialog
               
-              ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(content: Text("Logging out...")),
+              // Show loading indicator
+              showDialog(
+                context: context,
+                barrierDismissible: false,
+                builder: (context) => Center(
+                  child: CircularProgressIndicator(),
+                ),
               );
               
               await auth.logout();
               
-              Navigator.pushReplacement(
+              // Pop loading indicator
+              Navigator.pop(context);
+              
+              // Navigate to login and clear all previous routes
+              Navigator.pushAndRemoveUntil(
                 context,
                 MaterialPageRoute(builder: (_) => LoginScreen()),
+                (route) => false,
               );
             },
             style: ElevatedButton.styleFrom(backgroundColor: Colors.red),

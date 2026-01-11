@@ -2,7 +2,7 @@ import 'dart:convert';
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 
-const String baseUrl = "http://172.24.86.230:5000/api";
+const String baseUrl = "https://task-manager-backend-l5k2.onrender.com/api";
 
 class AuthService {
   Future<bool> register(String name, String email, String password) async {
@@ -92,36 +92,46 @@ class AuthService {
       final token = prefs.getString("token");
 
       if (token != null) {
-        final res = await http
-            .post(
-              Uri.parse("$baseUrl/auth/logout"),
-              headers: {
-                "Authorization": "Bearer $token",
-                "Content-Type": "application/json",
-              },
-            )
-            .timeout(
-              const Duration(seconds: 10),
-              onTimeout: () {
-                print("Logout request timed out!");
-                throw Exception("Connection timeout");
-              },
-            );
+        try {
+          final res = await http
+              .post(
+                Uri.parse("$baseUrl/auth/logout"),
+                headers: {
+                  "Authorization": "Bearer $token",
+                  "Content-Type": "application/json",
+                },
+              )
+              .timeout(
+                const Duration(seconds: 5),
+                onTimeout: () {
+                  print("Logout request timed out - clearing local token anyway");
+                  throw Exception("Connection timeout");
+                },
+              );
 
-        print("Logout Status Code: ${res.statusCode}");
-        print("Logout Response: ${res.body}");
+          print("Logout Status Code: ${res.statusCode}");
+          print("Logout Response: ${res.body}");
+        } catch (e) {
+          print("Logout API Error: $e - clearing local token anyway");
+        }
       }
 
-      // Clear token from local storage regardless of API response
+      // Always clear token from local storage
       await prefs.remove("token");
+      await prefs.clear(); // Clear all stored data
       print("Token cleared from local storage");
 
       return true;
     } catch (e) {
       print("Logout Error: $e");
-      // Still clear local token even if API call fails
-      final prefs = await SharedPreferences.getInstance();
-      await prefs.remove("token");
+      // Still clear local token even if everything fails
+      try {
+        final prefs = await SharedPreferences.getInstance();
+        await prefs.remove("token");
+        await prefs.clear();
+      } catch (e) {
+        print("Failed to clear token: $e");
+      }
       return true;
     }
   }
